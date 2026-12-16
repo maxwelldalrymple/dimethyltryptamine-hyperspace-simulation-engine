@@ -34,7 +34,7 @@ const engine = {
         'effect(key, percent)': 'One effect, 0 to 300 (0 = off). Keys: engine.effects().',
         'effects()': 'Every effect: key, group, name, current percent.',
         'preset(name)': 'Apply a built-in look: ' + U.PRESETS.map(p => p[1]).join(', ') + '.',
-        'set({...})': 'Several at once, same names as the address settings: {t, stage, strength, speed, pause, preset, fx, comedown, morph, ways, fov, invert, quality, cinema, panel}.',
+        'set({...})': 'Several at once, same names as the address settings: {t, stage, strength, speed, cap, pause, preset, fx, comedown, morph, ways, fov, invert, quality, cinema, panel}.',
         'look(right, up)': 'Turn the view (radians; small numbers like 0.2).',
         'press(action, ms = 400)': 'Hold a key for ms: ' + Object.keys(KEYS).join(', ') + ' (or any KeyboardEvent code). Await it.',
         'photo({max = 1280, type = "image/jpeg"})': 'Returns a data URL of the current picture, scaled to at most max pixels wide.',
@@ -53,7 +53,7 @@ const engine = {
   state() {
     const v = U.fxOf(), changed = Object.fromEntries(Object.entries(v).filter(([, x]) => Math.abs(x-1) > .001).map(([k, x]) => [k, Math.round(100*x)]));
     return { t: +H.pos.toFixed(1), clock: clock(H.pos), stage: stageAt(H.pos), inHyperspace: H.pos >= H.JOURNEY9, paused: H.ctl9.paused, speed: H.ctl9.speed, strength: Math.round(100*(+$('s-power').value)),
-      effectsChanged: changed, comedown: H.ctl9.down, morph: H.morph, ways: H.ctl9.ways, fov: 84+(+H.ctl9.fov), invert: H.ctl9.invert, quality: $('s-quality')?.value ?? null, length: H.TOTAL9, link: engine.link() };
+      effectsChanged: changed, comedown: H.ctl9.down, morph: H.morph, ways: H.ctl9.ways, fov: 84+(+H.ctl9.fov), invert: H.ctl9.invert, quality: $('s-quality')?.value ?? null, cap: H.ctl9.cap, length: H.TOTAL9, link: engine.link() };
   },
   go(where) { const n = STAGES.find(s => flat(s.name) === flat(where)); const t = n ? n.at+1 : secs(where); H.pos = Math.max(0, Math.min(H.TOTAL9, t)); return engine.state(); },
   pause(on = true) { if (!!on !== H.ctl9.paused) H.pause9(!!on); return H.ctl9.paused; },
@@ -83,6 +83,7 @@ const engine = {
     if (o.fov != null) put($('c-fov'), Math.max(-24, Math.min(36, +o.fov-84)));
     if (o.invert != null) tick('c-invert', on(o.invert));
     if (o.quality != null && $('s-quality')) put($('s-quality'), o.quality);
+    if (o.cap != null) put($('c-cap'), Math.max(10, Math.min(100, +o.cap)));
     if (o.stage != null) engine.go(o.stage);
     if (o.t != null) engine.go(o.t);
     if (o.pause != null) engine.pause(on(o.pause));
@@ -94,7 +95,7 @@ const engine = {
 window.engine = engine;
 
 // the address settings, once the world is up (main.js reads its own ones, such as quality, wall, god, face, at start)
-{ const o = {}; for (const k of ['preset', 'fx', 'strength', 'speed', 'comedown', 'morph', 'ways', 'fov', 'invert', 'stage', 't', 'pause', 'cinema', 'panel']) if (Q.has(k)) o[k] = Q.get(k);
+{ const o = {}; for (const k of ['preset', 'fx', 'strength', 'speed', 'cap', 'comedown', 'morph', 'ways', 'fov', 'invert', 'stage', 't', 'pause', 'cinema', 'panel']) if (Q.has(k)) o[k] = Q.get(k);
   if (Object.keys(o).length) { for (let i = 0; i < 30 && !(H.pictures > 2); i++) await sleep(100); try { engine.set(o); } catch (e) { console.warn('engine: '+e.message); } } }
 
 // the Links tab: every setting, and a link to right here
