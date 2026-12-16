@@ -1,0 +1,3 @@
+// Test helper: molecule number k on a person
+import { sheet, bad } from './look.mjs'; import './cast-look.mjs'; import * as A from './acting.mjs'; import { uniforms, NET } from './figures.js';
+export const count = NET.count; export async function skins(list, name = 'The Engraved Woman', feeling = 'calm', c = 5, sz = 480, d = .23, width = 1600) { const who = ['The Engraved Woman', 'Zeus', 'Isis', 'Shango', 'The Horned One']; await sheet(list.map((k, i) => [k+' '+NET.names[k], () => { hyper.stage.hold(name ?? who[i%5]); A.show(2, feeling, null, .5, d); uniforms.uOnly.value = k; }, 9, .0001]), c, sz); uniforms.uOnly.value = -1; document.getElementById('sh').style.width = width+'px'; await new Promise(r => setTimeout(r, 1000)); return JSON.stringify(bad()); }

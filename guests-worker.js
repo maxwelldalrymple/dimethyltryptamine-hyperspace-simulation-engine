@@ -1,0 +1,40 @@
+// Makes one god at a time, apart from the picture so that it never stutters: mixes the faces, works out the slope of the skin, and fits, colours and joins what is worn.
+// Asked: a god's recipe (pantheon.js). Answered: its points, its slopes, the places of its bones, eyes and mouth, and what it wears at three weights.
+import { ordered } from './order.js';
+const at = f => new URL('./sculpts/'+f, import.meta.url), json = async f => (await fetch(at(f))).json(), gz = async f => new Response((await fetch(at(f))).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+const [DATA, raw, FACES, rawF, INFO] = await Promise.all([json('figures.json'), gz('figures.bin'), json('faces.json'), gz('faces.bin'), json('worn.json')]);
+const T = { uint8: Uint8Array, int16: Int16Array, uint16: Uint16Array, uint32: Uint32Array }, get = n => { const d = DATA.arrays[n]; return new T[d.type](raw, d.at, d.shape.reduce((a, b) => a*b)); };
+const NP = DATA.points, BASES = Object.keys(DATA.people), W = 256, H = Math.ceil(NP/W), ids = get('ids'), index = get('index'), stat = get('stat'), U = 6/32767, her = get('pos_her'), old = Object.fromEntries(BASES.map(n => [n, get('pos_'+n)]));
+const tri = new Uint32Array(index.length); for (let i = 0; i < index.length; i++) tri[i] = ids[index[i]];
+const people = { ...DATA.people, ...FACES.people }, near9 = (x, a, b) => { const t = Math.min(Math.max((x-a)/(b-a), 0), 1); return t*t*(3-2*t); };
+// A muzzle: the middle of the face comes forward, the eyes stay where they are, and mouth, teeth and tongue go along
+const muzzle = ([far, wide, drop = 0]) => (x, y, z) => { const ax = Math.abs(x), w = Math.exp(-((ax/(.30*wide))**2)*1.1)*Math.exp(-(((y+.34)/.34)**4))*near9(z, .12, .62)*(1-Math.exp(-((ax-.262)**2+(y-.01)**2)/.030)); return [0, -drop*w+far*.18*w*(y < -.34 ? 1 : -.4), far*w]; };
+const lobes = k => (x, y, z) => { const ax = Math.abs(x), w = near9(ax, .61, .69)*near9(-y, .15, .40)*near9(y, -.62, -.50)*near9(z, -.42, -.30)*(1-near9(z, .10, .22)); return [0, -.20*k*w, 0]; };
+const cache = new Map(); async function piece(n) {      // one thing that is worn, as worn.py made it; the last thirty are kept
+  if (cache.has(n)) { const p = cache.get(n); cache.delete(n); cache.set(n, p); return p; } const b = await gz('worn/'+n+'.bin'); let o = 0; const take = (A, k) => { const a = new A(b.slice(o, o+k*A.BYTES_PER_ELEMENT)); o += a.byteLength; return a; };
+  const p = { on: INFO[n].on, levels: INFO[n].size.map(([m, k]) => ({ m, put: take(Int16Array, m*4), root: take(Int16Array, m*4), ids: take(Uint16Array, m*4), fit: take(Uint16Array, m*4), lie: take(Int8Array, m*4), axis: take(Int8Array, m*4), tint: take(Uint8Array, m*4), hold: take(Uint8Array, m*4), I: ordered(take(Uint32Array, k)) })) }; cache.set(n, p); if (cache.size > 30) cache.delete(cache.keys().next().value); return p; }
+const linear = h => [0, 2, 4].map(i => (parseInt(h.slice(i, i+2), 16)/255)**2.2);
+async function make(r) {
+  const F = Object.entries(r.face), P = new Float32Array(NP*3), pos = new Float32Array(W*H*4), nor = new Float32Array(W*H*4), li = new Float32Array(NP*2), P0 = DATA.arrays, bends = []; if (r.snout) bends.push(muzzle(r.snout)); if (r.lobes) bends.push(lobes(r.lobes));
+  for (const [n, w] of F) { const k = FACES.names.indexOf(n); if (k < 0) { const p = old[n], l = get('lit_'+n); for (let i = 0; i < NP; i++) { for (let j = 0; j < 3; j++) P[i*3+j] += w*p[i*4+j]*U; pos[i*4+3] += w*p[i*4+3]/32767*2; li[i*2] += w*l[i*2]; li[i*2+1] += w*l[i*2+1]; } }
+    else { const d = new Int16Array(rawF, k*NP*8, NP*4), l = new Uint8Array(rawF, FACES.names.length*NP*8+k*NP*2, NP*2); for (let i = 0; i < NP; i++) { for (let j = 0; j < 3; j++) P[i*3+j] += w*(her[i*4+j]+d[j*NP+i])*U; pos[i*4+3] += w*(her[i*4+3]+d[3*NP+i])/32767*2; li[i*2] += w*l[i]; li[i*2+1] += w*l[NP+i]; } } }
+  const bend = v => { let o = v; for (const b of bends) { const d = b(v[0], v[1], v[2]); o = [o[0]+d[0], o[1]+d[1], o[2]+d[2]]; } return o; };
+  if (bends.length) for (let i = 0; i < NP; i++) { const o = i*3, q = i*4, x = her[q]*U, y = her[q+1]*U, z = her[q+2]*U; for (const b of bends) { const d = b(x, y, z); P[o] += d[0]; P[o+1] += d[1]; P[o+2] += d[2]; } }
+  if (r.beast) { const k = FACES.names.indexOf(r.beast), d = new Int16Array(rawF, k*NP*8, NP*4); for (let i = 0; i < NP; i++) for (let j = 0; j < 3; j++) P[i*3+j] += d[j*NP+i]*U; }      // a real animal head (sculpts/beasts.py): its reshaping goes on top of the god's own face
+  const N = new Float32Array(NP*3); for (let i = 0; i < tri.length; i += 3) { const a = tri[i]*3, b = tri[i+1]*3, c = tri[i+2]*3, x1 = P[b]-P[a], y1 = P[b+1]-P[a+1], z1 = P[b+2]-P[a+2], x2 = P[c]-P[a], y2 = P[c+1]-P[a+1], z2 = P[c+2]-P[a+2], x = y1*z2-z1*y2, y = z1*x2-x1*z2, z = x1*y2-y1*x2; N[a] += x; N[a+1] += y; N[a+2] += z; N[b] += x; N[b+1] += y; N[b+2] += z; N[c] += x; N[c+1] += y; N[c+2] += z; }
+  for (let i = 0; i < NP; i++) { const o = i*3, q = i*4, l = Math.hypot(N[o], N[o+1], N[o+2]) || 1; pos[q] = P[o]; pos[q+1] = P[o+1]; pos[q+2] = P[o+2]; nor[q] = N[o]/l; nor[q+1] = N[o+1]/l; nor[q+2] = N[o+2]/l; nor[q+3] = Math.round(li[i*2])+Math.round(li[i*2+1])/256; }
+  const sum = f => { let out = null; for (const [n, w] of F) { const v = f(people[n]); out = out ? out.map((x, i) => x+w*v[i]) : v.map(x => w*x); } return out; }, [r1, fold] = sum(p => [p.r, p.fold]);
+  const person = { eye: [sum(p => p.eye[0]), sum(p => p.eye[1])], r: r1, fold, mouth: sum(p => p.mouth), shoulder: sum(p => p.shoulder), elbow: sum(p => p.elbow), wrist: sum(p => p.wrist), fingers: [0,1,2,3,4].map(i => [0,1,2,3].map(j => sum(p => p.fingers[i][j]))) };
+  if (r.beast) { const b = people[r.beast].mouth, m = people.her.mouth; person.mouth = person.mouth.map((x, i) => x+b[i]-m[i]); }
+  if (r.snout) { const m = people.her.mouth, d = muzzle(r.snout)(...m); person.mouth = person.mouth.map((x, i) => x+d[i]); }
+  // what it wears, fitted
+  const parts = await Promise.all(r.worn.map(piece)), C = r.colours.map(linear), levels = [0, 1, 2].map(lv => { const L = parts.map(p => p.levels[lv]), m = L.reduce((a, b) => a+b.m, 0), k = L.reduce((a, b) => a+b.I.length, 0), out = { put: new Int16Array(m*4), root: new Int16Array(m*4), ids: new Uint16Array(m*4), lie: new Int8Array(m*4), axis: new Int8Array(m*4), tint: new Uint8Array(m*4), hold: new Uint8Array(m*4), I: new Uint32Array(k) }; let o = 0, t = 0;
+    L.forEach((g, n) => { const B = old[parts[n].on], turn = n%3, c = [C[turn], C[(turn+1)%3], C[(turn+2)%3], C[3], C[4]], move = (A, e, w0, w1, Q = P) => { const w = [w0, w1, 1-w0-w1], d = [0, 0, 0]; for (let j = 0; j < 3; j++) { if (w[j] <= 0) continue; const i = A[e+j]; for (let x = 0; x < 3; x++) d[x] += w[j]*(Q[i*3+x]-B[i*4+x]*U); } return d; }, short = x => Math.min(Math.max(Math.round(x), -32767), 32767), S = 32767/4; let key = -1, last = null;
+      for (const f of ['ids', 'lie', 'axis', 'hold']) out[f].set(g[f], o*4);
+      for (let i = 0; i < g.m; i++) { const e = i*4, q = (o+i)*4, d = move(g.ids, e, g.hold[e]/255, g.hold[e+1]/255), w = g.fit[e+3], d2 = g.ids[e+3]&1 ? move(g.fit, e, (w&255)/255, (w>>8)/255) : d; for (let j = 0; j < 3; j++) { out.root[q+j] = short(g.root[e+j]+d[j]*S); out.put[q+j] = short(g.put[e+j]+d2[j]*S); } out.root[q+3] = g.root[e+3]; out.put[q+3] = g.put[e+3];
+        const R = g.tint[e]/255, G = g.tint[e+1]/255, K = g.tint[e+2]/255, lo = Math.min(R, G, K), dark = 1-Math.max(R, G, K), all = R+G+K-3*lo+lo+dark || 1; for (let j = 0; j < 3; j++) out.tint[q+j] = Math.round(255*Math.sqrt(Math.min(((R-lo)*c[0][j]+(G-lo)*c[1][j]+(K-lo)*c[2][j]+dark*c[3][j]+lo*c[4][j])/all, 1))); out.tint[q+3] = g.tint[e+3]; }
+      for (let i = 0; i < g.I.length; i++) out.I[t+i] = g.I[i]+o; o += g.m; t += g.I.length; }); return out; });
+  return { pos, nor, person, levels };
+}
+let line = Promise.resolve(); onmessage = e => { line = line.then(async () => { const { n, r } = e.data; try { const g = await make(r); postMessage({ n, g }, [g.pos.buffer, g.nor.buffer, ...g.levels.flatMap(l => Object.values(l).map(a => a.buffer))]); } catch (x) { postMessage({ n, bad: r.name+': '+(x.stack ?? x) }); } }); };
+postMessage({ n: -1 });

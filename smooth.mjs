@@ -1,0 +1,3 @@
+// Test helper: how smooth it really is, played for a while at full size: pictures a second standing in front of somebody (far, near, at the skin) and flying. And run(): what one picture costs when they follow one another
+import { run, live, one } from './cost.mjs';
+export const smooth = async (who = 'Isis', secs = 5) => { const h = window.hyper, out = {}; for (const [name, d] of [['room', .42], ['near', .2], ['entering', .13]]) { one(who, d, 2); for (let i = 0; i < 4; i++) { h.render(); await new Promise(r => setTimeout(r, 60)); } out[name] = [await run(16), h.lights?.()[0], h.lights?.()[1]]; } return out; };

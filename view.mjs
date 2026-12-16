@@ -1,0 +1,3 @@
+import './cast-look.mjs'; import * as A from './acting.mjs'; import * as L from './look.mjs';
+// Test helper: one big picture, or a row of them, always fitted to the window
+export async function view(list, c = 1, sz = 1200, name = 'Zeus') { await L.sheet(list.map(([h, d, f, n = 0]) => [f ?? '', () => { hyper.stage.hold(name); A.show(n, f ?? 'calm', null, .5, d); hyper.stand(d, 0, h); }, 9, .0001]), c, sz); const s = document.getElementById('sh'), k = Math.min(innerWidth/s.width, innerHeight/s.height); s.style.width = s.width*k+'px'; s.style.height = s.height*k+'px'; return JSON.stringify(L.bad()).slice(0, 1500); }

@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hyperbolic space</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#070b16;color:#dbe4f5;font:13px/1.5 ui-sans-serif,system-ui,sans-serif}
+canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#info{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));z-index:2;width:44px;height:44px;min-width:0;padding:0;border-radius:50%;background:#070b16b0;color:#dbe4f5;border:2px solid #dbe4f580;font:italic 600 21px/1 Georgia,serif}#info:hover,#info[aria-expanded=true]{background:#dbe4f5;color:#070b16}
+#keys{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));bottom:max(12px,env(safe-area-inset-bottom));z-index:3;width:min(392px,calc(100vw - 24px));display:flex;flex-direction:column;background:linear-gradient(160deg,#0d1426fa,#0a0f1dfa);border:1px solid #ffffff1a;border-radius:16px;box-shadow:0 20px 60px #0009;overflow:hidden}#keys[hidden]{display:none}
+.dk-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}.dk-head b{display:block;font-size:16px;letter-spacing:.3px;background:linear-gradient(90deg,#4fd3e4,#c77dff,#ff6ec7);-webkit-background-clip:text;background-clip:text;color:transparent}.dk-head small{color:#8f9bb5;font-size:11px}
+.ic{min-width:0;width:32px;height:32px;padding:0;border-radius:50%;background:#ffffff12;color:#dbe4f5;font-size:14px}.ic:hover{background:#ffffff26}
+.dk-tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:4px 10px 10px;border-bottom:1px solid #ffffff14}.dk-tabs button{min-width:0;padding:6px 0 5px;background:transparent;color:#8f9bb5;font-size:11px;font-weight:600;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px}.dk-tabs button i{font-style:normal;font-size:17px;line-height:1}.dk-tabs button:hover{background:#ffffff0d;color:#dbe4f5}.dk-tabs button[aria-selected=true]{background:#4fd3e41f;color:#7be6f2}
+.pane{flex:1;overflow:auto;padding:12px 14px 18px}.pane[hidden]{display:none}
+.card{background:#ffffff08;border:1px solid #ffffff12;border-radius:12px;padding:12px;margin:0 0 10px}h2{margin:0;font-size:13px;font-weight:600}h2.sec{margin:6px 2px 8px;color:#8f9bb5;text-transform:uppercase;font-size:11px;letter-spacing:.8px}
+.row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(80px,1fr) minmax(44px,auto);gap:10px;align-items:center;margin:6px 0}.row>h2{grid-column:1}.grid{display:grid;grid-template-columns:auto minmax(80px,1fr) minmax(44px,auto);gap:8px 12px;align-items:center;margin-top:8px}
+label small{display:block;color:#8f9bb5;font-size:11px;font-weight:400}output{text-align:right;color:#b9c4d9;font-variant-numeric:tabular-nums}output.big{grid-column:2/4;font-size:15px;font-weight:600;color:#7be6f2}.hide{display:none!important}.hint{color:#8f9bb5;font-size:11.5px;margin:8px 2px 0}
+#keys input[type=range],#fx9 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;margin:0;background:transparent;cursor:pointer;--p:33%}
+#keys input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#4fd3e4,#c77dff var(--p),#ffffff1f var(--p))}#keys input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#4fd3e4,#c77dff var(--p),#ffffff1f var(--p))}
+#keys input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-5px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #4fd3e455}#keys input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff}
+.sw{-webkit-appearance:none;appearance:none;width:40px;height:22px;border-radius:11px;background:#ffffff24;position:relative;cursor:pointer;justify-self:end;transition:background .15s}.sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}.sw:checked{background:linear-gradient(90deg,#4fd3e4,#c77dff)}.sw:checked::after{left:21px}.sw-row{grid-template-columns:1fr auto 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.chips button,.stages button{min-width:0;padding:5px 10px;border-radius:999px;background:#ffffff10;color:#dbe4f5;font-size:12px;font-weight:600}.chips button:hover,.stages button:hover{background:#ffffff22}.chips button.on,.stages button.on{background:linear-gradient(90deg,#4fd3e4,#c77dff);color:#06121a}
+.stages{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}.stages button small{opacity:.7;font-weight:400;margin-left:4px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.btns button,.file,.fx-tools button,.pr-save button{min-width:0;padding:7px 12px;border-radius:9px;background:#ffffff14;color:#e6ecf7;font-size:12.5px;font-weight:600;cursor:pointer}.btns button:hover,.file:hover,.fx-tools button:hover{background:#ffffff26}.file input{display:none}
+select{font:inherit;padding:4px 6px;border-radius:8px;background:#ffffff14;color:#e6ecf7;border:1px solid #ffffff22}
+.fx-tools{display:flex;gap:6px;margin:0 0 10px;position:sticky;top:-12px;z-index:1;padding:4px 0;background:#0c1222}.fx-tools input{flex:1;min-width:0;font:inherit;padding:7px 10px;border-radius:9px;border:1px solid #ffffff1f;background:#ffffff0d;color:#e6ecf7}
+.fxg{background:#ffffff08;border:1px solid #ffffff12;border-radius:12px;margin:0 0 8px;overflow:hidden}.fxg-h{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(70px,.9fr) 40px 22px;gap:8px;align-items:center;padding:10px 12px;cursor:pointer;user-select:none}.fxg-h .gi{font-size:17px;text-align:center}.fxg-h b{font-size:13px}.fxg-h b small{display:block;color:#8f9bb5;font-weight:400;font-size:11px}.fxg-h .car{color:#8f9bb5;transition:transform .15s}.fxg.open .car{transform:rotate(90deg)}.fxg-b{display:none;padding:0 12px 8px}.fxg.open .fxg-b{display:block}
+.fx{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:4px 10px;align-items:center;padding:7px 0;border-top:1px solid #ffffff0d}.fx .nm{font-size:12.5px}.fx .nm small{display:block;color:#8f9bb5;font-size:11px}.fx input[type=range]{grid-column:2/4}.fx output{grid-row:1;grid-column:3}.fx .sw{transform:scale(.85);justify-self:start;grid-row:1/3}.fx.off .nm,.fx.off output{opacity:.45}
+.pr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pr{min-width:0;text-align:left;padding:10px;border-radius:12px;color:#e6ecf7;background:#ffffff0a;border:1px solid #ffffff14;display:flex;flex-direction:column;gap:3px;font-weight:600}.pr:hover{border-color:#4fd3e488;background:#4fd3e414}.pr i{font-style:normal;font-size:20px}.pr small{color:#8f9bb5;font-weight:400;font-size:11px;line-height:1.35}
+.pr-save{display:flex;gap:6px}.pr-save input{flex:1;min-width:0;font:inherit;padding:7px 10px;border-radius:9px;border:1px solid #ffffff1f;background:#ffffff0d;color:#e6ecf7}.pr-list{display:grid;gap:6px;margin:8px 0}.pr-item{display:flex;gap:6px;align-items:center;background:#ffffff08;border-radius:9px;padding:4px 4px 4px 10px}.pr-item span{flex:1}.pr-item button{min-width:0;padding:4px 9px;border-radius:7px;background:#ffffff14;color:#e6ecf7;font-size:12px}
+.cap-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.cap-grid button{min-width:0;padding:16px 8px;border-radius:12px;background:#ffffff0d;color:#e6ecf7;border:1px solid #ffffff14;display:flex;flex-direction:column;align-items:center;gap:6px}.cap-grid button:hover{background:#ffffff1c}.cap-grid i{font-style:normal;font-size:22px;line-height:1}.rec{width:18px;height:18px;border-radius:50%;background:#ff4d6d;display:inline-block}.recording .rec{border-radius:3px;animation:blink 1s infinite}@keyframes blink{50%{opacity:.4}}
+#keys dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;margin:0}#keys dt{display:flex;gap:4px}#keys dd{margin:0}
+#tl9{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));z-index:2;width:min(720px,calc(100vw - 32px));display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;background:#0a0f1df0;border:1px solid #ffffff1a;border-radius:999px;}#tl9 .ic{flex:none}
+#tl-bar{position:relative;flex:1;height:22px;cursor:pointer;touch-action:none}#tl-segs{position:absolute;inset:8px 0;display:flex;border-radius:3px;overflow:hidden}#tl-segs i{height:100%;border-right:1px solid #0a0f1d}#tl-head{position:absolute;top:2px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 8px #fff}
+#tl-time{font-variant-numeric:tabular-nums;color:#dbe4f5;min-width:38px}#tl-stage{color:#7be6f2;font-weight:600;min-width:92px}
+#rec-dot{position:fixed;left:16px;top:16px;z-index:4;padding:4px 10px;border-radius:999px;background:#ff4d6dd0;color:#fff;font-weight:700;font-size:12px}
+body.cine #keys,body.cine #info,body.cine #tl9,body.cine #fly{display:none!important}body.notl #tl9{display:none}@media(min-width:641px){body.dk #tl9{left:16px;transform:none;width:min(720px,calc(100vw - 440px))}}
+@media(max-width:640px){#keys{top:auto;height:72dvh;width:auto;left:8px;right:8px;bottom:8px}#tl9{top:max(12px,env(safe-area-inset-top));bottom:auto;width:calc(100vw - 84px);left:12px;transform:none}#tl-stage{display:none}}
+kbd{font:600 12px/1 ui-sans-serif,system-ui,sans-serif;min-width:24px;padding:5px 6px;text-align:center;border:1px solid #dbe4f566;border-radius:5px;background:#dbe4f514}
+button{font:inherit;font-weight:600;color:#06121a;background:#4fd3e4;border:0;border-radius:6px;padding:7px 12px;min-width:128px;cursor:pointer}button:hover{background:#7be0ed}:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#fly{position:fixed;right:18px;bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+#stick{width:112px;height:112px;border-radius:50%;background:#070b16b0;border:2px solid #dbe4f580;display:grid;place-items:center;cursor:grab;touch-action:none}#knob{width:42px;height:42px;border-radius:50%;background:#dbe4f5;pointer-events:none}
+#fly>div:not(#stick){display:grid;gap:8px}#fly button{min-width:64px;min-height:48px;background:#070b16d0;color:#dbe4f5;border:2px solid #dbe4f580;touch-action:none}
+/* a touch screen has no keys, so only there the stick and buttons stay */
+.touch,#fly{display:none}@media(hover:none) and (pointer:coarse){dl.touch{display:grid}#fly{display:flex}.mouse{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body><button id="info" type="button" aria-label="Engine controls (M)" aria-expanded="false" aria-controls="keys">☰</button>
+<div id="keys" role="dialog" aria-label="Engine controls" hidden>
+<header class="dk-head"><div><b>Hyperbolic Engine</b><small>M panel · H cinema · P pause</small></div><button id="dk-close" class="ic" type="button" aria-label="Close panel">✕</button></header>
+<nav class="dk-tabs" role="tablist">
+<button role="tab" data-tab="trip" aria-selected="true"><i>◐</i>Trip</button><button role="tab" data-tab="fx" aria-selected="false"><i>✦</i>Effects</button><button role="tab" data-tab="cam" aria-selected="false"><i>◎</i>Camera</button><button role="tab" data-tab="pre" aria-selected="false"><i>❖</i>Presets</button><button role="tab" data-tab="cap" aria-selected="false"><i>●</i>Capture</button><button role="tab" data-tab="keys" aria-selected="false"><i>?</i>Keys</button>
+</nav>
+<section class="pane" data-pane="trip">
+<div class="card"><div class="row"><h2>Effect strength</h2><input id="s-power" type="range" min="0" max="3" step="0.05" value="1" data-of="power"><output for="s-power">100%</output></div>
+<div class="chips" data-chips="s-power"><button data-v="0">Off</button><button data-v=".5">Mild</button><button data-v="1">Normal</button><button data-v="2">Intense</button><button data-v="3">Max</button></div>
+<p class="hint">Everything at once. Each effect can also be tuned on its own under Effects.</p></div>
+<div class="card"><div class="row"><h2>Where in the trip</h2><output id="s-stage-now" class="big">Onset</output></div><input id="s-stage" class="hide" type="range" min="0" max="1" step="0.001" value="0" tabindex="-1" aria-hidden="true">
+<div id="stages" class="stages"></div>
+<div class="row"><label for="c-speed">Trip speed</label><input id="c-speed" type="range" min="0.25" max="4" step="0.25" value="1"><output>1×</output></div>
+<div class="row sw-row"><label for="c-down">Come-down after the peak<small>Eases off from 14 to 20 min</small></label><input id="c-down" class="sw" type="checkbox"><output class="hide"></output></div>
+<div class="btns"><button id="c-pause" type="button">Pause (P)</button><button id="c-reset" type="button">Restart trip</button></div></div>
+<div class="card"><div class="row sw-row"><label for="c-ways">Head behaviours<small>Follow, flee, spin, float, fuse. Off: heads stay normal</small></label><input id="c-ways" class="sw" type="checkbox"><output class="hide"></output></div></div><div class="card"><div class="row"><label for="c-morph">Your room becomes a face<small>About this often</small></label><input id="c-morph" type="range" min="0" max="240" step="5" value="60"><output>60 s</output></div></div>
+</section>
+<section class="pane" data-pane="fx" hidden>
+<div class="fx-tools"><input id="fx-find" type="search" placeholder="Find an effect…" aria-label="Find an effect"><button id="fx-rand" type="button" title="Random mix, mild values common">🎲 Surprise</button><button id="c-fxreset" type="button">Reset</button></div>
+<div id="fx9"></div></section>
+<section class="pane" data-pane="cam" hidden>
+<div class="card"><h2>Sensitivity</h2><div class="grid">
+<label for="s-look">Look</label><input id="s-look" type="range" min="-1.6" max="1.6" step="0.05" value="0" data-of="look"><output for="s-look">100%</output>
+<label for="s-fly">Fly speed</label><input id="s-fly" type="range" min="-1.6" max="1.6" step="0.05" value="0" data-of="fly"><output for="s-fly">100%</output>
+<label for="s-zoom">Zoom speed</label><input id="s-zoom" type="range" min="-1.6" max="1.6" step="0.05" value="0" data-of="zoom"><output for="s-zoom">100%</output></div></div>
+<div class="card"><h2>Lens</h2><div class="grid"><label for="c-fov">Field of view</label><input id="c-fov" type="range" min="-24" max="36" step="1" value="0"><output>84°</output></div>
+<div class="row sw-row"><label for="c-invert">Invert look up/down</label><input id="c-invert" class="sw" type="checkbox"><output class="hide"></output></div></div>
+<div class="card"><div class="row"><label for="s-quality">Quality<small>Lower for weaker computers</small></label><select id="s-quality"><option value="auto">Auto</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select><output id="s-quality-now"></output></div></div>
+</section>
+<section class="pane" data-pane="pre" hidden>
+<h2 class="sec">Starting points</h2><div id="pr-built" class="pr-grid"></div>
+<h2 class="sec">Yours</h2><div class="pr-save"><input id="pr-name" type="text" placeholder="Name this look" aria-label="Preset name"><button id="pr-add" type="button">Save</button></div><div id="pr-mine" class="pr-list"></div>
+<div class="btns"><button id="pr-link" type="button">🔗 Copy share link</button><button id="pr-export" type="button">Export file</button><label class="file">Import file<input id="pr-import" type="file" accept="application/json,.json"></label></div><p id="pr-msg" class="hint" aria-live="polite"></p>
+</section>
+<section class="pane" data-pane="cap" hidden>
+<div class="cap-grid"><button id="cap-photo" type="button"><i>📷</i>Photo</button><button id="cap-rec" type="button"><i class="rec"></i><span>Record</span></button><button id="cap-cine" type="button"><i>🎬</i>Cinema (H)</button><button id="c-full" type="button"><i>⛶</i>Fullscreen</button></div>
+<p id="cap-msg" class="hint" aria-live="polite">Photos and videos save to your computer. Cinema mode hides every control; press H to bring them back.</p>
+<div class="card"><div class="row sw-row"><label for="cap-tl">Show the trip timeline</label><input id="cap-tl" class="sw" type="checkbox" checked><output class="hide"></output></div></div>
+</section>
+<section class="pane" data-pane="keys" hidden><dl class="mouse"><dt><kbd>W</kbd><kbd>S</kbd></dt><dd>Fly forward, back</dd>
+<dt><kbd>A</kbd><kbd>D</kbd></dt><dd>Fly left, right</dd>
+<dt><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></dt><dd>Same as W S A D</dd>
+<dt><kbd>Space</kbd><kbd>C</kbd></dt><dd>Fly up, down</dd>
+<dt><kbd>R</kbd><kbd>F</kbd></dt><dd>Also up, down</dd>
+<dt><kbd>Shift</kbd></dt><dd>Hold to fly faster</dd>
+<dt><kbd>Scroll</kbd></dt><dd>Zoom in or out, without end</dd>
+<dt><kbd>Z</kbd><kbd>X</kbd></dt><dd>Zoom in, out</dd>
+<dt><kbd>+</kbd><kbd>−</kbd></dt><dd>Also zoom in, out</dd>
+<dt><kbd>Drag</kbd></dt><dd>Look around</dd>
+<dt><kbd>Click</kbd></dt><dd>Mouse steers, no dragging</dd>
+<dt><kbd>Esc</kbd></dt><dd>Let go of the mouse, close this</dd>
+<dt><kbd>I</kbd><kbd>K</kbd></dt><dd>Look up, down</dd>
+<dt><kbd>J</kbd><kbd>L</kbd></dt><dd>Look left, right</dd>
+<dt><kbd>Q</kbd><kbd>E</kbd></dt><dd>Roll left, right</dd><dt><kbd>P</kbd></dt><dd>Pause, go on</dd><dt><kbd>M</kbd></dt><dd>Open or close this panel</dd><dt><kbd>H</kbd></dt><dd>Cinema mode: hide everything</dd></dl><dl class="touch"><dt><kbd>Drag</kbd></dt><dd>Look around</dd>
+<dt><kbd>Pinch</kbd></dt><dd>Zoom in or out, without end</dd>
+<dt><kbd>Stick</kbd></dt><dd>Fly</dd>
+<dt><kbd>Up</kbd><kbd>Down</kbd></dt><dd>Fly up, down</dd>
+<dt><kbd>In</kbd><kbd>Out</kbd></dt><dd>Zoom in, out</dd></dl></section>
+</div>
+<div id="tl9" aria-label="Trip timeline"><button id="tl-play" class="ic" type="button" aria-label="Pause">❚❚</button><div id="tl-bar" role="slider" tabindex="0" aria-label="Where in the trip" aria-valuemin="0" aria-valuemax="20"><div id="tl-segs"></div><i id="tl-head"></i></div><span id="tl-time">0:00</span><span id="tl-stage">Onset</span></div>
+<div id="rec-dot" hidden>● REC <span>0:00</span></div>
+<div id="fly"><div id="stick" role="group" aria-label="Fly: drag in any direction"><i id="knob"></i></div><div><button id="up" type="button" aria-label="Fly up">Up</button><button id="down" type="button" aria-label="Fly down">Down</button></div><div><button id="in" type="button" aria-label="Zoom in">In</button><button id="out" type="button" aria-label="Zoom out">Out</button></div></div>
+<script type="module" src="./main.js"></script><script type="module" src="./ui9.js"></script></body></html>

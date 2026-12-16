@@ -1,0 +1,2 @@
+// Test helper: turns one person into the next, and shows the way between
+export async function between(from, to, n = 8, cols = 4) { const L = await import('./look.mjs'), A = await import('./acting.mjs'), h = window.hyper, d = h.uniforms.uDirect.value; return L.sheet(Array.from({ length: n }, (_, i) => ['dev '+(from+(to-from)*i/(n-1)).toFixed(2), () => { h.stand(.36); h.state.devs[0] = from+(to-from)*i/(n-1); d.set(0, 0, 0, 0); return h.state.who; }, 6, .0001]), cols, 600); }

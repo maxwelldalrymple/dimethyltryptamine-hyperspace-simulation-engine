@@ -1,0 +1,2 @@
+// Test helper: ms a picture in one place, again and again for a few seconds, giving up in time: fair(distance, turn, seconds) -> [least, middle, how many]
+export const fair = async (d = .45, y = .4, secs = 8) => { const h = window.hyper, { run } = await import('./cost.mjs'); h.stand(d, y); h.step(.0001); const t = [], end = performance.now()+secs*1000; await run(4); while (performance.now() < end) t.push(await run(6)); t.sort((a, b) => a-b); return [t[0], t[t.length >> 1], t.length]; };
