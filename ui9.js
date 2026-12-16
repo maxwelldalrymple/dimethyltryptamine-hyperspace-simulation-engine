@@ -73,7 +73,7 @@ const PRESETS = [
   ['🌪', 'Chaos', 'Everything to the limit', { p: 3, f: Object.fromEntries(FX9.map(([k]) => [k, 2])) }],
 ];
 const now = () => { const f = {}; for (const r of rows) if (Math.abs(+r.s.value-1) > .001) f[r.key] = +r.s.value; return { p: +power.value, f, m: H.morph, d: H.ctl9.down, v: H.ctl9.speed }; };
-const apply = (x, msg) => { if (x.p != null) put(power, x.p); rows.forEach(r => setFx(r, x.f?.[r.key] ?? 1)); put($('c-morph'), x.m ?? 60); if (x.d != null) { $('c-down').checked = x.d; $('c-down').dispatchEvent(new Event('change')); } put($('c-speed'), x.v ?? 1); if (x.s != null) jump(x.s); say(msg); };
+const apply = (x, msg) => { if (x.p != null) put(power, x.p); rows.forEach(r => setFx(r, x.f?.[r.key] ?? 1)); put($('c-morph'), x.m ?? 60); if (x.d != null) { $('c-down').checked = x.d; $('c-down').dispatchEvent(new Event('change')); } put($('c-speed'), x.v ?? 4); if (x.s != null) jump(x.s); say(msg); };
 const say = t => { if (t) $('pr-msg').textContent = t; };
 PRESETS.forEach(([i, n, about, x]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pr'; b.innerHTML = `<i>${i}</i>${n}<small>${about}</small>`; b.addEventListener('click', () => { apply(x, n+' is on.'); b.blur(); }); $('pr-built').append(b); });
 const mine = () => { try { return JSON.parse(localStorage.presets9 || '[]'); } catch { return []; } }, keepMine = l => { try { localStorage.presets9 = JSON.stringify(l); } catch {} drawMine(); };
