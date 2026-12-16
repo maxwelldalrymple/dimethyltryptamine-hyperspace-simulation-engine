@@ -1,7 +1,9 @@
 # Dimethyltryptamine Hyperspace Simulation Engine
 
-A DMT-like journey through hyperbolic space, built with three.js. Runs in the browser.
+A real-time DMT-like journey through hyperbolic space, built with three.js. Runs in the browser.
 
-**Play:** https://maxwelldalrymple.github.io/dimethyltryptamine-hyperspace-simulation-engine/?five
+**Play:** https://maxwelldalrymple.github.io/dimethyltryptamine-hyperspace-simulation-engine/
 
-M opens the engine panel, H hides every control. `?skip` goes straight to hyperspace.
+- Open it exactly where you want with address settings, e.g. `?stage=peak&strength=250&pause`. Every setting is listed in the panel's Links tab (press M) and in [AGENTS.md](AGENTS.md).
+- **AI agents:** read [AGENTS.md](AGENTS.md), or call `window.engine.help()` in the page.
+- Keys: W S A D fly, I K J L look, Z X zoom, P pause, M panel, H hide controls.

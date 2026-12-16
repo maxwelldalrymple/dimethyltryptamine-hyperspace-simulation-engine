@@ -1,0 +1,6 @@
+# Dimethyltryptamine Hyperspace Simulation Engine
+
+> A real-time DMT-like journey through hyperbolic space in the browser. Drive it by address settings (?stage=peak&strength=250&pause) or by window.engine in the page (engine.help()).
+
+- [Play](https://maxwelldalrymple.github.io/dimethyltryptamine-hyperspace-simulation-engine/)
+- [Guide for AI agents](https://maxwelldalrymple.github.io/dimethyltryptamine-hyperspace-simulation-engine/AGENTS.md): every address setting, the window.engine API, stages, effects, keys

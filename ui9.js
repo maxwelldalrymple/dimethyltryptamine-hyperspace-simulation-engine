@@ -105,4 +105,4 @@ $('cap-tl').addEventListener('change', e => { document.body.classList.toggle('no
 try { if (localStorage.tl9 === '0') { $('cap-tl').checked = false; document.body.classList.add('notl'); } } catch {}
 document.querySelectorAll('#keys input[type=range]').forEach(fill);
 new MutationObserver(() => document.body.classList.toggle('dk', !deck.hidden)).observe(deck, { attributes: true, attributeFilter: ['hidden'] }); document.body.classList.toggle('dk', !deck.hidden);      // the timeline steps aside while the panel is open
-window.ui9 = { show, open, cine, apply, now, PRESETS };
+window.ui9 = { show, open, cine, apply, now, PRESETS, jump, fx: (k, v) => { const r = rows.find(r => r.key === k); if (r) setFx(r, v); return !!r; }, fxOf: () => Object.fromEntries(rows.map(r => [r.key, +r.s.value])) };      /* engine.js (the agent API and address settings) works through these */

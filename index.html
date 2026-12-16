@@ -1,5 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dimethyltryptamine Hyperspace Simulation Engine</title><link rel="icon" href="data:,">
+<meta name="description" content="Dimethyltryptamine Hyperspace Simulation Engine: a real-time DMT-like journey through hyperbolic space in the browser. AI agents: call window.engine.help() once the page has loaded, or read AGENTS.md.">
+<link rel="help" href="AGENTS.md"><link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<!-- AI agents: this page exposes window.engine (engine.help(), engine.state(), engine.go("Peak"), engine.set({...}), engine.photo()). Address settings: see AGENTS.md or the Links tab. -->
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#070b16;color:#dbe4f5;font:13px/1.5 ui-sans-serif,system-ui,sans-serif}
 canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
@@ -7,7 +10,7 @@ canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing
 #keys{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));bottom:max(12px,env(safe-area-inset-bottom));z-index:3;width:min(392px,calc(100vw - 24px));display:flex;flex-direction:column;background:linear-gradient(160deg,#0d1426fa,#0a0f1dfa);border:1px solid #ffffff1a;border-radius:16px;box-shadow:0 20px 60px #0009;overflow:hidden}#keys[hidden]{display:none}
 .dk-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}.dk-head b{display:block;font-size:16px;letter-spacing:.3px;background:linear-gradient(90deg,#4fd3e4,#c77dff,#ff6ec7);-webkit-background-clip:text;background-clip:text;color:transparent}.dk-head small{color:#8f9bb5;font-size:11px}
 .ic{min-width:0;width:32px;height:32px;padding:0;border-radius:50%;background:#ffffff12;color:#dbe4f5;font-size:14px}.ic:hover{background:#ffffff26}
-.dk-tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:4px 10px 10px;border-bottom:1px solid #ffffff14}.dk-tabs button{min-width:0;padding:6px 0 5px;background:transparent;color:#8f9bb5;font-size:11px;font-weight:600;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px}.dk-tabs button i{font-style:normal;font-size:17px;line-height:1}.dk-tabs button:hover{background:#ffffff0d;color:#dbe4f5}.dk-tabs button[aria-selected=true]{background:#4fd3e41f;color:#7be6f2}
+.dk-tabs{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:4px 8px 10px;border-bottom:1px solid #ffffff14}.dk-tabs button{min-width:0;padding:6px 0 5px;background:transparent;color:#8f9bb5;font-size:10.5px;font-weight:600;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px}.dk-tabs button i{font-style:normal;font-size:17px;line-height:1}.dk-tabs button:hover{background:#ffffff0d;color:#dbe4f5}.dk-tabs button[aria-selected=true]{background:#4fd3e41f;color:#7be6f2}
 .pane{flex:1;overflow:auto;padding:12px 14px 18px}.pane[hidden]{display:none}
 .card{background:#ffffff08;border:1px solid #ffffff12;border-radius:12px;padding:12px;margin:0 0 10px}h2{margin:0;font-size:13px;font-weight:600}h2.sec{margin:6px 2px 8px;color:#8f9bb5;text-transform:uppercase;font-size:11px;letter-spacing:.8px}
 .row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(80px,1fr) minmax(44px,auto);gap:10px;align-items:center;margin:6px 0}.row>h2{grid-column:1}.grid{display:grid;grid-template-columns:auto minmax(80px,1fr) minmax(44px,auto);gap:8px 12px;align-items:center;margin-top:8px}
@@ -40,13 +43,14 @@ button{font:inherit;font-weight:600;color:#06121a;background:#4fd3e4;border:0;bo
 #fly>div:not(#stick){display:grid;gap:8px}#fly button{min-width:64px;min-height:48px;background:#070b16d0;color:#dbe4f5;border:2px solid #dbe4f580;touch-action:none}
 /* a touch screen has no keys, so only there the stick and buttons stay */
 .touch,#fly{display:none}@media(hover:none) and (pointer:coarse){dl.touch{display:grid}#fly{display:flex}.mouse{display:none}}
+.lg{width:100%;border-collapse:collapse;margin:4px 0 10px}.lg td{vertical-align:top;padding:6px 4px;border-top:1px solid #dbe4f51a}.lg td:first-child{white-space:nowrap;width:1%;padding-right:10px}.lg small{display:block;color:#8f9bb5;font-size:11px}.lg a{display:inline-block;margin-top:2px;color:#7fd3ff;font:11px ui-monospace,monospace;text-decoration:none;word-break:break-all}#url9 code{font:11.5px ui-monospace,monospace;color:#e6c8ff}#url9 h4{margin:14px 2px 2px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#aeb9d1}#url9 details{margin:8px 2px}#url9 summary{cursor:pointer;color:#aeb9d1}#url9 .row2 button{margin-top:8px}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
 <body><button id="info" type="button" aria-label="Engine controls (M)" aria-expanded="false" aria-controls="keys">☰</button>
 <div id="keys" role="dialog" aria-label="Engine controls" hidden>
-<header class="dk-head"><div><b>Hyperbolic Engine</b><small>M panel · H cinema · P pause</small></div><button id="dk-close" class="ic" type="button" aria-label="Close panel">✕</button></header>
+<header class="dk-head"><div><b>Dimethyltryptamine Hyperspace Simulation Engine</b><small>M panel · H cinema · P pause</small></div><button id="dk-close" class="ic" type="button" aria-label="Close panel">✕</button></header>
 <nav class="dk-tabs" role="tablist">
-<button role="tab" data-tab="trip" aria-selected="true"><i>◐</i>Trip</button><button role="tab" data-tab="fx" aria-selected="false"><i>✦</i>Effects</button><button role="tab" data-tab="cam" aria-selected="false"><i>◎</i>Camera</button><button role="tab" data-tab="pre" aria-selected="false"><i>❖</i>Presets</button><button role="tab" data-tab="cap" aria-selected="false"><i>●</i>Capture</button><button role="tab" data-tab="keys" aria-selected="false"><i>?</i>Keys</button>
+<button role="tab" data-tab="trip" aria-selected="true"><i>◐</i>Trip</button><button role="tab" data-tab="fx" aria-selected="false"><i>✦</i>Effects</button><button role="tab" data-tab="cam" aria-selected="false"><i>◎</i>Camera</button><button role="tab" data-tab="pre" aria-selected="false"><i>❖</i>Presets</button><button role="tab" data-tab="cap" aria-selected="false"><i>●</i>Capture</button><button role="tab" data-tab="keys" aria-selected="false"><i>?</i>Keys</button><button role="tab" data-tab="url" aria-selected="false"><i>🔗</i>Links</button>
 </nav>
 <section class="pane" data-pane="trip">
 <div class="card"><div class="row"><h2>Effect strength</h2><input id="s-power" type="range" min="0" max="3" step="0.05" value="1" data-of="power"><output for="s-power">100%</output></div>
@@ -81,6 +85,7 @@ button{font:inherit;font-weight:600;color:#06121a;background:#4fd3e4;border:0;bo
 <p id="cap-msg" class="hint" aria-live="polite">Photos and videos save to your computer. Cinema mode hides every control; press H to bring them back.</p>
 <div class="card"><div class="row sw-row"><label for="cap-tl">Show the trip timeline</label><input id="cap-tl" class="sw" type="checkbox" checked><output class="hide"></output></div></div>
 </section>
+<section class="pane" data-pane="url" hidden><div id="url9"></div></section>
 <section class="pane" data-pane="keys" hidden><dl class="mouse"><dt><kbd>W</kbd><kbd>S</kbd></dt><dd>Fly forward, back</dd>
 <dt><kbd>A</kbd><kbd>D</kbd></dt><dd>Fly left, right</dd>
 <dt><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></dt><dd>Same as W S A D</dd>
@@ -104,4 +109,4 @@ button{font:inherit;font-weight:600;color:#06121a;background:#4fd3e4;border:0;bo
 <div id="tl9" aria-label="Trip timeline"><button id="tl-play" class="ic" type="button" aria-label="Pause">❚❚</button><div id="tl-bar" role="slider" tabindex="0" aria-label="Where in the trip" aria-valuemin="0" aria-valuemax="20"><div id="tl-segs"></div><i id="tl-head"></i></div><span id="tl-time">0:00</span><span id="tl-stage">Onset</span></div>
 <div id="rec-dot" hidden>● REC <span>0:00</span></div>
 <div id="fly"><div id="stick" role="group" aria-label="Fly: drag in any direction"><i id="knob"></i></div><div><button id="up" type="button" aria-label="Fly up">Up</button><button id="down" type="button" aria-label="Fly down">Down</button></div><div><button id="in" type="button" aria-label="Zoom in">In</button><button id="out" type="button" aria-label="Zoom out">Out</button></div></div>
-<script type="module" src="./main.js"></script><script type="module" src="./ui9.js"></script></body></html>
+<script type="module" src="./main.js"></script><script type="module" src="./ui9.js"></script><script type="module" src="./engine.js"></script></body></html>
