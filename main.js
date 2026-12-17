@@ -252,7 +252,8 @@ function homeAhead(dt) {
   const U = uniforms; U.uHome9.value = here; U.uOld9.value = old9.id; U.uOldK9.value = old9.k; }
   if (plunge || !(MORPH9 > 0) || uniforms.uTrip.value < .3) return; const id = mask ^ names[0]; if (id !== home9.id) { home9.id = id; home9.t = 0; }
   const b = beatOf(id, devs[0]), a = Math.floor(b+.7), soon = [a, a+1].some(n => visaged((n%200+200)%200) > 0); const on = faceOfRoom(id, devs[0]); if (on > .5) { home9.on += dt; const a0 = Math.floor(b), hold = 8+12*(((id*69069+5)>>>0)%983/983+((id*1103515245+9)>>>0)%977/977)/2; if (home9.on < hold && visaged((a0%200+200)%200) > 0 && !(visaged(((a0+1)%200+200)%200) > 0) && b-a0 > .3) devs[0] -= b-a0-.3; } else home9.on = 0;      /* once there, the face stays a while (8 to 20 seconds, bell odds per room; was 12 to 40, owner 2026-12-15: "it morphs into face rooms to often"), or the room's own racing clock carried it off in three */
-  if (soon || on > .01) { home9.t = 0; return; }
+  if (soon && !(on > .01)) { const stuck = b-(home9.lb ?? b) < dt*.2; home9.lb = b; home9.t = 0; if (stuck) devs[0] += Math.min(dt*2, .1); return; }      /* a face is due but the room's clock has stalled (a head close to you lulls it, and it even runs back a little): nudge it on, or a viewer who stays put waits forever and never sees a face room (owner, 2026-12-17: "not morphing and no face rooms are showing") */
+  home9.lb = b; if (on > .01) { home9.t = 0; return; }
   const u = (((id*2654435761)>>>0)%997)/997, v = (((id*40503+7)>>>0)%991)/991, wait = MORPH9*(.3+1.4*(u+v)/2)/(1+7*uniforms.uTrip.value**2);      /* owner, 2026-12-16: "the face rooms are [not] spawning enough and they should be spawwning way more in the peak": the wait shrinks as the trip climbs, 8 times shorter at the peak (60 s about 7.5 s), back to normal in the come-down */ home9.t += dt; if (home9.t > wait) devs[0] += Math.min(dt*4, .2);
 }
 let spread = [1, 1], morphs = []; function tickRooms(dt, odd, dBeat) {
