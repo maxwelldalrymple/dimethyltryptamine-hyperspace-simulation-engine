@@ -71,7 +71,7 @@ export const PLAY = `
     float lid = F[0].x, smile = F[0].y, jaw = F[0].z, brow = F[0].w, worry = F[1].x, cheek = F[1].y, purse = F[1].z, tongue = F[1].w, tears = F[2].x, one = F[2].w*(unit(w,5.)<.5 ? 1. : -1.), shake = F[3].w, slump = F[4].x, laugh = F[4].w;
     tongue = max(tongue,ho.w*on); jaw = max(max(jaw,xt.y*on),.42*tongue);
     // it lives: the face is never quite still, laughter bounces, sobs catch, fear trembles
-    float ha = sin(t*13.5+2.*sin(t*1.7)), tr = shake*(.6*sin(t*31.+w)+.4*sin(t*47.)); smile += .10*g*bell(t*.6,w); brow += .12*g*bell(t*.7,w+3.); jaw = clamp(jaw*(1.+.35*laugh*ha)+.10*laugh*ha,0.,1.);
+    float ha = sin(t*5.5+1.5*sin(t*1.1)), tr = shake*(.6*sin(t*6.5+w)+.4*sin(t*9.7));      /* owner, 2026-12-17, recordings: "jitters and shakes for no reason": the tremble ran 5 and 7.5 times a second and the laugh bounced the jaw twice a second, on the figures' clock that runs faster still where a room speeds time up, so in a video (and on a slow screen) heads shook and jaws flapped. Now about once a second each */ smile += .10*g*bell(t*.6,w); brow += .12*g*bell(t*.7,w+3.); jaw = clamp(jaw*(1.+.35*laugh*ha)+.10*laugh*ha,0.,1.);
     vec2 wi = drawOf(t+1.7,6.7,w,13.); float wk = smoothstep(.12,.45,wi.x)*muscle(partOf(t+1.7,6.7,w,13.),.035,.10,.19)*(1.-on)*(1.-smoothstep(.3,.7,abs(lid))); if (uDirect.z>.5) wk = 0.; float blink = blinkAt(t,w)*step(uDirect.z,.5);
     float met = own ? uMet : 0.; lid -= met*.8; brow += met*.6;      // it notices you
     float rR = clamp(lid+blink,-1.,1.), rL = rR; if (wi.y>0.) { rR = max(rR,wk); rL += .25*wk; } else { rL = max(rL,wk); rR += .25*wk; }
