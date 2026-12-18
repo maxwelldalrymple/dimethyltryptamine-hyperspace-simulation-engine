@@ -57,7 +57,6 @@ The timeline is 1300 s long at speed 1; at the default speed 4 it runs four time
 | `comedown` | 1 or 0 | 1 | Whether the trip comes down after the peak (Come-down, Afterglow). | `?comedown=0` |
 | `morph` | seconds, 0 to 240 (0 = never) | 60 | How long until the room you stand in turns into a giant face. | `?morph=15` |
 | `nearrush` | 0.1 to 500 | 8 | How fast the heads in the rooms near you may change face, at most, times their own pace (far rooms still race). 500 = the old racing heads. | `?nearrush=500` |
-| `hold` | 0 or 1 | 1 | The head in the room you stand in holds its look (no racing), changing only at its own slow pace or when the room turns into a giant face. 0 = it races like the far ones. | `?hold=0` |
 | `ways` | 1 or 0 | 0 | Head behaviours: heads follow, flee, spin, circle... (off: every head floats in the middle facing you). | `?ways=1` |
 | `fov` | degrees, 60 to 120 | 84 | Field of view. | `?fov=100` |
 | `invert` | 1 or 0 | 0 | Invert looking up and down. | `?invert=1` |
