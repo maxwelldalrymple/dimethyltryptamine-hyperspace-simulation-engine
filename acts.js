@@ -57,17 +57,19 @@ export const PLAY = `
   float unit(float n, float k){ return fract(sin(n*12.9898+k*78.233)*43758.5453); }
   // How far down a list this draw reaches: mild things are common, extreme ones rare, and the reach grows with time
   // The reach grows all the time, so a draw slowly climbs the list: it must never snap from one entry to the next. Feelings flow into their neighbour; a movement ebbs away at the crossing and comes back as the next
-  float rank(float n, float w, float k, int many){ return min(abs(lean(mod(n,997.)*3.+w*17.,k))*1.62*fair(1.5),.9999)*float(many); }
+  float whichM(){ return 1.*1.62*fair(1.5); }      // how wide the draw of feelings reaches: grows with the trip
+  float rankM(float n, float w, float k, int many, float m){ return min(abs(lean(mod(n,997.)*3.+w*17.,k))*m,.9999)*float(many); }
+  float rank(float n, float w, float k, int many){ return rankM(n,w,k,many,floor(whichM()*4.)/4.); }      /* owner, 2026-12-17, recordings: "jitters and shakes for no reason": the draw was scaled by how far into the trip you are, a number that creeps every picture, so the same moment drew a different feeling or gesture again and again and faces snapped between them (every picture with the trip sped up). The reach now moves in steps of a quarter, and the feelings blend across each step (see e1b, e2b) */
   vec4 feel(float e, int i){ int a = int(e); return mix(feel(a,i),feel(min(a+1,99),i),smoothstep(.82,1.,e-float(a))); }
   float ebb(float m, float gate){ float f = fract(m); return smoothstep(0.,.08,f)*(1.-smoothstep(.92,.998,f))*smoothstep(0.,.004,gate); }
   Act actOf(int id, float t, bool own){ int a = id/200; float w = float(id%200)*1.37+.5, g = fair(1.9); Act o; float asleep = uShut[a], sc = uRig[a*4+1].z; vec4 arm = uRig[a*4+3];
     // what it feels: a new emotion every nine seconds or so. The face goes there in about a second, then lives a little
-    float el = 9.1, eu = t/el+fract(w*.377), en = floor(eu), es = (eu-en)*el; float e1 = rank(en-1.,w,11.,${EMOTIONS.length}), e2 = rank(en,w,11.,${EMOTIONS.length}); if (uDirect.z>.5) { e1 = e2 = uDirect.x; }
+    float el = 9.1, eu = t/el+fract(w*.377), en = floor(eu), es = (eu-en)*el; float qM = whichM()*4., q0 = floor(qM)/4., qf = smoothstep(0.,1.,fract(qM)); float e1 = rankM(en-1.,w,11.,${EMOTIONS.length},q0), e2 = rankM(en,w,11.,${EMOTIONS.length},q0), e1b = rankM(en-1.,w,11.,${EMOTIONS.length},q0+.25), e2b = rankM(en,w,11.,${EMOTIONS.length},q0+.25); if (uDirect.z>.5) { e1 = e2 = e1b = e2b = uDirect.x; }
     float a1 = .62+.38*unit(en-1.,w), a2 = .62+.38*unit(en,w); if (uDirect.z>.5) a1 = a2 = 1.; float into = smoothstep(0.,1.1,es); into = 1.-(1.-into)*(1.-into);
     // what it does: every seven seconds it may start something, more often the longer you stay
     float ml = 7.3, mu = t/ml+fract(w*.713), mn = floor(mu), ms = (mu-mn)*ml; float mr = rank(mn,w,15.,${MOVES.length}); int mv = int(mr); float on = smoothstep(0.,.85,ms)*(1.-smoothstep(ml-1.15,ml-.1,ms))*ebb(mr,(.42+.45*uTrip)*min(uPush,1.)+.12*extra()-unit(mn,w+3.)); if (uDirect.z>.5) { mv = int(max(uDirect.y,0.)); on = uDirect.y<0. ? 0. : 1.; ms = uDirect.w; }
     on = on*on*(3.-2.*on); vec4 hd = deed(mv,14), ho = deed(mv,15), bd = deed(mv,16), bo = deed(mv,17), xt = deed(mv,18); float ph = ms*hd.w, sn = sin(ph), cs = cos(ph);
-    vec4 F[5]; for (int i=0;i<5;i++) { F[i] = mix(feel(e1,i)*a1,feel(e2,i)*a2,into); if (xt.x>=0.) F[i] = mix(F[i],feel(int(xt.x),i),on*.92); }
+    vec4 F[5]; for (int i=0;i<5;i++) { F[i] = mix(mix(feel(e1,i),feel(e1b,i),qf)*a1,mix(feel(e2,i),feel(e2b,i),qf)*a2,into); if (xt.x>=0.) F[i] = mix(F[i],feel(int(xt.x),i),on*.92); }
     float lid = F[0].x, smile = F[0].y, jaw = F[0].z, brow = F[0].w, worry = F[1].x, cheek = F[1].y, purse = F[1].z, tongue = F[1].w, tears = F[2].x, one = F[2].w*(unit(w,5.)<.5 ? 1. : -1.), shake = F[3].w, slump = F[4].x, laugh = F[4].w;
     tongue = max(tongue,ho.w*on); jaw = max(max(jaw,xt.y*on),.42*tongue);
     // it lives: the face is never quite still, laughter bounces, sobs catch, fear trembles
