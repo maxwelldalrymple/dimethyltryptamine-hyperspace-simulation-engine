@@ -57,7 +57,11 @@ ${FX.map(([k, g, n]) => `- \`${k}\` (${g}): ${n}`).join('\n')}
 
 ## Keys
 
-W S A D or arrows fly, Space and C up and down, I K J L look, Q E roll, Z X or scroll zoom (without end), Shift faster, P pause, M panel, H hide every control.
+W S A D or arrows fly, Space and C up and down, I K J L look, Q E roll, Z X or scroll zoom (without end), Shift faster, P pause, N sound on/off, M panel, H hide every control.
+
+## Sound
+
+Binaural music and the beings' voices (sound.js, files in sound/). Browsers allow no sound before a click, tap or key, so it starts at the first one; N or \`?sound=0\` turns it off (remembered). The music follows the picture: louder and brighter as you move and as the trip climbs, darker before hyperspace, a dip then a bloom when a face room forms; left and right are never changed, so the binaural beat stays. The voices are short lines people report the beings saying; they speak only in hyperspace while no face room is forming or in sight, at gaps that shorten as the trip climbs, and the music ducks under them. \`window.sound9.state\` shows what it is doing; \`sound9.on = false\` mutes it.
 
 ## Good to know
 
