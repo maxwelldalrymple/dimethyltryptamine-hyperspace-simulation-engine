@@ -18,6 +18,7 @@ export const PARAMS = [
   ['invert', '1 or 0', '0', 'Invert looking up and down.', 'invert=1', 'play'],
   ['quality', 'auto, high, medium, low', 'auto', 'Picture quality. Low and medium draw fewer pixels for weaker computers.', 'quality=high', 'play'],
   ['cap', 'percent, 10 to 100', '70', 'Computer use limit: the most of the graphics card and processor the engine may keep busy. Lower is gentler on weak computers (fewer pictures a second, Auto quality drops pixels); 100 = no limit.', 'cap=25', 'play'],
+  ['sound', '1 or 0', '1', 'Binaural music and the beings\' voices. They start at your first click, tap or key (browsers allow no sound before that); N turns them on and off.', 'sound=0', 'play'],
   ['cinema', '(no value)', 'off', 'Hide every control (press H to bring them back).', 'cinema', 'play'],
   ['panel', 'trip, fx, cam, pre, cap, keys, url', 'closed', 'Open the control panel on this tab.', 'panel=url', 'play'],
   ['skip', '(no value)', 'off', 'Skip the opening phases and start in hyperspace.', 'skip', 'look'],
