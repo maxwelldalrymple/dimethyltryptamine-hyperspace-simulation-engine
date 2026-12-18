@@ -53,7 +53,7 @@ export const PLAY = `
   // head: tilt, nod, turn, lump.  face: lids right, lids left, smile, jaw.  look: cheeks, brow, one-sided.  more: worry, purse, tongue, tears.  gaze: x, y, flush, breath.  body: roll, lean, twist, bob
   // h: for each hand: wrist + spread, where the fingers point + thumb, where the palm looks + elbow, four fingers
   vec4 feel(int e, int i){ return texelFetch(uMoods,ivec2(i,e),0); }
-  vec4 deed(int m, int i){ return texelFetch(uMoves,ivec2(i,m),0); }
+  vec4 deed(int m, int i){ return texelFetch(uMoves,ivec2(i,m),0); } vec4 deed2(int a, int b, float f, int i){ return mix(deed(a,i),deed(b,i),f); }
   float unit(float n, float k){ return fract(sin(n*12.9898+k*78.233)*43758.5453); }
   // How far down a list this draw reaches: mild things are common, extreme ones rare, and the reach grows with time
   // The reach grows all the time, so a draw slowly climbs the list: it must never snap from one entry to the next. Feelings flow into their neighbour; a movement ebbs away at the crossing and comes back as the next
@@ -67,9 +67,9 @@ export const PLAY = `
     float el = 9.1, eu = t/el+fract(w*.377), en = floor(eu), es = (eu-en)*el; float qM = whichM()*4., q0 = floor(qM)/4., qf = smoothstep(0.,1.,fract(qM)); float e1 = rankM(en-1.,w,11.,${EMOTIONS.length},q0), e2 = rankM(en,w,11.,${EMOTIONS.length},q0), e1b = rankM(en-1.,w,11.,${EMOTIONS.length},q0+.25), e2b = rankM(en,w,11.,${EMOTIONS.length},q0+.25); if (uDirect.z>.5) { e1 = e2 = e1b = e2b = uDirect.x; }
     float a1 = .62+.38*unit(en-1.,w), a2 = .62+.38*unit(en,w); if (uDirect.z>.5) a1 = a2 = 1.; float into = smoothstep(0.,1.1,es); into = 1.-(1.-into)*(1.-into);
     // what it does: every seven seconds it may start something, more often the longer you stay
-    float ml = 7.3, mu = t/ml+fract(w*.713), mn = floor(mu), ms = (mu-mn)*ml; float mr = rank(mn,w,15.,${MOVES.length}); int mv = int(mr); float on = smoothstep(0.,.85,ms)*(1.-smoothstep(ml-1.15,ml-.1,ms))*ebb(mr,(.42+.45*uTrip)*min(uPush,1.)+.12*extra()-unit(mn,w+3.)); if (uDirect.z>.5) { mv = int(max(uDirect.y,0.)); on = uDirect.y<0. ? 0. : 1.; ms = uDirect.w; }
-    on = on*on*(3.-2.*on); vec4 hd = deed(mv,14), ho = deed(mv,15), bd = deed(mv,16), bo = deed(mv,17), xt = deed(mv,18); float ph = ms*hd.w, sn = sin(ph), cs = cos(ph);
-    vec4 F[5]; for (int i=0;i<5;i++) { F[i] = mix(mix(feel(e1,i),feel(e1b,i),qf)*a1,mix(feel(e2,i),feel(e2b,i),qf)*a2,into); if (xt.x>=0.) F[i] = mix(F[i],feel(int(xt.x),i),on*.92); }
+    float ml = 7.3, mu = t/ml+fract(w*.713), mn = floor(mu), ms = (mu-mn)*ml; float mr = rankM(mn,w,15.,${MOVES.length},q0), mrB = rankM(mn,w,15.,${MOVES.length},q0+.25); int mv = int(mr), mvB = int(mrB); float mq = smoothstep(.75,1.,fract(qM)), oc = (.42+.45*uTrip)*min(uPush,1.)+.12*extra()-unit(mn,w+3.); float on = smoothstep(0.,.85,ms)*(1.-smoothstep(ml-1.15,ml-.1,ms))*mix(ebb(mr,oc),ebb(mrB,oc),mq); if (uDirect.z>.5) { mv = mvB = int(max(uDirect.y,0.)); on = uDirect.y<0. ? 0. : 1.; ms = uDirect.w; }      /* the gesture blends into the next draw over the last quarter of each step, never snaps (owner, 2026-12-17: "the head bends its neck at a weird angle very fast, like the clips are cut and stitched together") */
+    on = on*on*(3.-2.*on); vec4 hd = deed2(mv,mvB,mq,14), ho = deed2(mv,mvB,mq,15), bd = deed2(mv,mvB,mq,16), bo = deed2(mv,mvB,mq,17), xt = deed2(mv,mvB,mq,18); float ph = ms*hd.w, sn = sin(ph), cs = cos(ph);
+    vec4 F[5]; for (int i=0;i<5;i++) { F[i] = mix(mix(feel(e1,i),feel(e1b,i),qf)*a1,mix(feel(e2,i),feel(e2b,i),qf)*a2,into); vec4 xa = deed(mv,18), xb = deed(mvB,18); if (xa.x>=0.) F[i] = mix(F[i],feel(int(xa.x),i),on*.92*(1.-mq)); if (xb.x>=0.) F[i] = mix(F[i],feel(int(xb.x),i),on*.92*mq); }
     float lid = F[0].x, smile = F[0].y, jaw = F[0].z, brow = F[0].w, worry = F[1].x, cheek = F[1].y, purse = F[1].z, tongue = F[1].w, tears = F[2].x, one = F[2].w*(unit(w,5.)<.5 ? 1. : -1.), shake = F[3].w, slump = F[4].x, laugh = F[4].w;
     tongue = max(tongue,ho.w*on); jaw = max(max(jaw,xt.y*on),.42*tongue);
     // it lives: the face is never quite still, laughter bounces, sobs catch, fear trembles
@@ -90,7 +90,7 @@ export const PLAY = `
     o.lift = vec4(.30*g*bell(t*.31,w+31.)+.5*on*sn*step(arm.w,.01), .30*g*bell(t*.28,w+32.)-.5*on*sn*step(arm.w,.01), (.35+g)*sin(t*1.6)*(.6+.4*bell(t*.2,w+33.)), on*step(.01,arm.w));      // the last: how far the whole body has turned to face you, so hands reach its face
     // arms: resting low in front, then the movement
     for (int k=0;k<2;k++) { int r = k*${HAND}, q = k*4; if (arm.w<.01) { for (int i=0;i<4;i++) o.h[q+i] = vec4(0.); continue; }
-      vec4 x0 = deed(mv,r), x1 = deed(mv,r+1), x2 = deed(mv,r+2), x3 = deed(mv,r+3), x4 = deed(mv,r+4), x5 = deed(mv,r+5), x6 = deed(mv,r+6); float act = step(5.,x6.w)*on, beck = x6.w>5. ? x6.w-10. : x6.w, p1 = ph-x6.z, s1 = sin(p1), c1 = cos(p1); if (x0.w>.5) s1 = clamp(s1*3.,-1.,1.);
+      vec4 x0 = deed2(mv,mvB,mq,r), x1 = deed2(mv,mvB,mq,r+1), x2 = deed2(mv,mvB,mq,r+2), x3 = deed2(mv,mvB,mq,r+3), x4 = deed2(mv,mvB,mq,r+4), x5 = deed2(mv,mvB,mq,r+5), x6 = deed2(mv,mvB,mq,r+6); float act = step(5.,x6.w)*on, beck = x6.w>5. ? x6.w-10. : x6.w, p1 = ph-x6.z, s1 = sin(p1), c1 = cos(p1); if (x0.w>.5) s1 = clamp(s1*3.,-1.,1.);
       vec3 d1 = vec3(bell(t*.37,w+21.+float(k)),bell(t*.41,w+23.+float(k)),bell(t*.33,w+25.+float(k))), P0 = vec3(.40,-1.85,.20)+d1*vec3(.14,.12,.12), F0 = vec3(-.85,-.15,.45), N0 = vec3(-.15,-.5,-.85);
       vec3 P = mix(P0,x0.xyz+x1.xyz*s1+x2.xyz*c1+d1*.03,act), Y = normalize(mix(F0,x3.xyz,act)), Z = normalize(mix(N0,x4.xyz,act)+1e-4); P += vec3(.30,.10,.25)*4.*act*(1.-act)*step(1.,P.y+1.7);      // on the way up a hand swings out and forward, not through the body
       Z = normalize(Z-Y*dot(Y,Z)); vec3 X = cross(Y,Z); float wg = x1.w*s1*act, fl = x2.w*s1*act; Y = normalize(Y+X*tan(wg)+Z*tan(fl)); Z = normalize(Z-Y*dot(Y,Z));
