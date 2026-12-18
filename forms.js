@@ -23,9 +23,12 @@ const bisect = (f, a, b) => { for (let i = 0; i < 26; i++) { const m = (a+b)/2; 
 export function chamber(around, along) {
   const o = { position: [], p0: [], n0: [], p1: [], n1: [], p2: [], n2: [], polar: [], rims: [], face: [], axis: [], index: [] };
   const inr = RHO*Math.tan(Math.acos(1/Math.sqrt(5))/2)*1.0;   // centre of a wall to the middle of its side
-  for (let f = 0; f < 12; f++) {
-    const d = dirs[f], c = d.map(x => x*RHO), nb = dirs.find(v => Math.abs(dt(v, d)-1/Math.sqrt(5)) < 1e-6), k = dt(nb, d);
-    const e1 = unit(nb.map((x, a) => x-k*d[a])), e2 = cross(d, e1), start = o.face.length;
+  // Only the first wall is worked out; the other eleven are it turned into place (2026-12-18: this was 1.5 s of every page load).
+  // The room is a dodecahedron, whose turns take any wall with a neighbour to any other wall with a neighbour, and each wall's frame
+  // (d, e1, e2) is built the same way, so the turn that carries frame 0 onto frame f carries the whole wall exactly.
+  const frames = dirs.map(d => { const nb = dirs.find(v => Math.abs(dt(v, d)-1/Math.sqrt(5)) < 1e-6), k = dt(nb, d), e1 = unit(nb.map((x, a) => x-k*d[a])); return [d, e1, cross(d, e1)]; });
+  for (let f = 0; f < 1; f++) {
+    const [d, e1, e2] = frames[f], c = d.map(x => x*RHO), start = o.face.length;
     const P = (r, th) => c.map((x, a) => x+r*(Math.cos(th)*e1[a]+Math.sin(th)*e2[a]));
     for (let i = 0; i <= around; i++) {
       const th = i/around*2*Math.PI, w = 2*Math.PI/5, fold = ((th+w/2)%w)-w/2, edge = inr/Math.cos(fold);
@@ -41,6 +44,13 @@ export function chamber(around, along) {
         if (i < around && j < along) { const a = start+i*(along+1)+j, b = a+along+1; o.index.push(a, b, a+1, b, b+1, a+1); }
       }
     }
+  }
+  const n = o.face.length, [a0, b0, c0] = frames[0], I0 = o.index.slice();
+  for (let f = 1; f < 12; f++) {
+    const [a1, b1, c1] = frames[f], M = [0, 1, 2].map(r => [0, 1, 2].map(q => a1[r]*a0[q]+b1[r]*b0[q]+c1[r]*c0[q])), turn = (src, dst) => { for (let v = 0; v < n; v++) { const x = src[v*3], y = src[v*3+1], z = src[v*3+2]; dst.push(M[0][0]*x+M[0][1]*y+M[0][2]*z, M[1][0]*x+M[1][1]*y+M[1][2]*z, M[2][0]*x+M[2][1]*y+M[2][2]*z); } };
+    for (const k of ['position', 'p0', 'n0', 'p1', 'n1', 'p2', 'n2', 'axis']) turn(o[k], o[k]);
+    for (let v = 0; v < n; v++) { o.polar.push(o.polar[v*3], o.polar[v*3+1], o.polar[v*3+2]); o.rims.push(o.rims[v*2], o.rims[v*2+1]); o.face.push(f); }
+    for (const x of I0) o.index.push(x+f*n);
   }
   return o;
 }
