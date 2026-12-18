@@ -154,6 +154,7 @@ Binaural music and the beings' voices (sound.js, files in sound/). Browsers allo
 ## Good to know
 
 - Nothing is solid: you pass through walls and heads. Zooming into a head goes into its inner world.
+- In a face room the giants hold still once you move, so you can reach them. Fly at a giant's mouth and it opens: you go down its throat into the next room. `hyper.hold9` shows the hold (w 0 to 1).
 - The page draws at full screen resolution and asks a lot of the graphics card. When automating, wait a frame or more between pictures; a hundred pictures in a row without waiting can make the browser drop the page.
 - Settings changed from the address or the API are remembered by the browser like the panel's own (localStorage).
 - A shared look from the panel's Presets tab travels in the hash: `#engine=<base64 JSON>` with `{p: strength 0-3, f: {effect: 0-3}, m: morph seconds, d: come-down, v: speed, s: timeline seconds}`.
