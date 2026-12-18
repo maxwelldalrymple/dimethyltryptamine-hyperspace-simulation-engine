@@ -340,7 +340,7 @@ const metAt = { key: -1, close: false, up: 0, at: 0 }; let smear = 0, laps = 0, 
 // HARD RULE (owner, 2026-12-13: "a force field that stops you moving around the 3d elements, I dont want that"; "need to be able to phase thru any part of the 3d model"; "the walls wont let you phase through"): in a face room nothing is solid, not even the wall.
 // Push on it anywhere and it opens round you, and you are in the next face's room. Only going straight down the throat are you guided, so you do not scrape along its side.
 const THROAT = [[.20,.075],[.27,.045],[.70,.026]];      // how wide the way in is, from the lips to the next room
-function keepIn(from) {
+function keepIn(from, faceTo) {      // faceTo: the way to the giant whose throat it is (in a fall the face wall; else the held giant you are nearest)
   const p = pose.p; if (p.every((x, i) => x === from[i])) return;
   const f1 = fills(mask ^ names[0], clock[0]), split = v => { const a = v[0]*faceTo[0]+v[1]*faceTo[1]+v[2]*faceTo[2], s = v.map((x, i) => x-a*faceTo[i]); return [a, Math.hypot(...s), s]; };
   const wide = a => { const x = a < .27 ? Math.tanh(Math.atanh(Math.max(a, 0))/f1) : a; if (x <= THROAT[0][0]) return 0; for (let i = 0; i+1 < THROAT.length; i++) { const [a0, q0] = THROAT[i], [a1, q1] = THROAT[i+1]; if (x < a1) return q0+(q1-q0)*(x-a0)/(a1-a0); } return THROAT.at(-1)[1]; };
@@ -421,7 +421,7 @@ function step(dt) {
   if (open) {
     if (nearest() < 0) goIn(); else if (zoomV < -.05 && host.own && Math.hypot(...pose.p) > .45) goOut();
   }
-  if (open && plunge) keepIn(from0);
+  if (open && plunge) keepIn(from0, faceTo); else if (open && hold9.w > .5 && own6.axis) keepIn(from0, own6.axis);      // a held giant's throat guides you too (owner, 2026-12-18: "traveling down its throat to next room")
   for (let n = 0; n < 12; n++) { const i = H.wallPassed(pose.p); if (i < 0) break; cross(i); }
   if (plunge) nearWall();
 
